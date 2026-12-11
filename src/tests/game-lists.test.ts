@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { MessagePayload } from "discord.js";
 import type { IGameList, IGameListApi, IGameListEntry } from "../services/GameListApi.js";
 import {
   addGameReply,
@@ -153,7 +154,11 @@ test("/list view: the shelf of the page's covers on top, then the games with yea
     ));
     assert.deepEqual(api.calls, [`get:7:${OTHER}`]);
     assert.deepEqual(galleryUrls(page.view.components), ["attachment://game-list-7-1.png"]);
-    assert.deepEqual(page.files, [{ name: "game-list-7-1.png", data: PNG }]);
+    assert.deepEqual(page.files, [{ attachment: PNG, name: "game-list-7-1.png" }]);
+    // discord.js reads `attachment`; a REST-style `{ name, data }` threw (bot#1602).
+    const resolved = await MessagePayload.resolveFile(page.files[0]!);
+    assert.equal(resolved.name, "game-list-7-1.png");
+    assert.deepEqual(resolved.data, PNG);
     assert.deepEqual(drawn[0]!.map((t) => t.kind === "game" ? t.title : ""), ["Game 1", "Game 2"]);
     const text = textOf(page.view.components);
     assert.match(text, /## Top 10 of all time/);

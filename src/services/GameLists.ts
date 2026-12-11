@@ -64,7 +64,8 @@ export interface IGameListDeps {
 /** A page of a list: the view, its shelf picture, and whether only the reader may see it. */
 export interface IGameListPage {
   view: IComponentsV2View;
-  files: { name: string; data: Buffer }[];
+  /** Message files as discord.js takes them: `attachment`, not the REST `data`. */
+  files: { attachment: Buffer; name: string }[];
   /** A Private list: shown only to whoever asked, never in the channel. */
   private: boolean;
 }
@@ -354,7 +355,7 @@ export async function buildGameListPage(
 
   return {
     view: buildComponentsV2View([card.toJSON(), row.toJSON()]),
-    files: image ? [{ name: fileName, data: image }] : [],
+    files: image ? [{ attachment: image, name: fileName }] : [],
     private: list.visibility === "private",
   };
 }
